@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Build
+dist/
+/public
+*.tsbuildinfo
+
+# IDE & Editor
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Databases
+*.db
+*.db-*
+db_dump.json
+
+# Uploads
+uploads/
+
+# Backups
+_deleted_backup/
+
+# Environment (keep .env.example)
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Claude
+.claude/
+CLAUDE.local.md
+
+# Cursor
+.cursor/
+
+# Logs
+*.log
+
+# Test artifacts
+.cache

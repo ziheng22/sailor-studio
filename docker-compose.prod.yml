@@ -1,0 +1,37 @@
+# 根目录一键生产部署（Docker）
+# 用法见 scripts/deploy-prod.ps1
+
+services:
+  api:
+    build:
+      context: ./sailor-backend
+    image: sailor-api:latest
+    env_file:
+      - ./sailor-backend/.env
+    volumes:
+      - sailor_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  web:
+    build:
+      context: ./sailor-frontend
+      args:
+        NPM_CONFIG_REGISTRY: ${NPM_CONFIG_REGISTRY:-https://registry.npmmirror.com}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+        VITE_ADMIN_INVITE_CODE: ${VITE_ADMIN_INVITE_CODE:-sailor-admin}
+    image: sailor-web:latest
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  sailor_data:

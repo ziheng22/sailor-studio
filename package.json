@@ -1,0 +1,11 @@
+{
+  "name": "sailor-workspace",
+  "private": true,
+  "description": "sailor 工作区入口 — 勿在 sailor-studio 启动",
+  "scripts": {
+    "start": "powershell -ExecutionPolicy Bypass -File ./scripts/start-dev.ps1",
+    "frontend": "powershell -ExecutionPolicy Bypass -File ./scripts/start-frontend.ps1",
+    "backend": "powershell -ExecutionPolicy Bypass -File ./scripts/start-backend.ps1",
+    "ports": "powershell -ExecutionPolicy Bypass -File ./scripts/check-ports.ps1"
+  }
+}

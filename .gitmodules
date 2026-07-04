@@ -1,0 +1,9 @@
+[submodule "sailor-backend"]
+	path = sailor-backend
+	url = https://github.com/ziheng22/sailor-backend.git
+[submodule "sailor-campus"]
+	path = sailor-campus
+	url = https://github.com/ziheng22/sailor-campus.git
+[submodule "sailor-frontend"]
+	path = sailor-frontend
+	url = https://github.com/ziheng22/gongzuoshi-web.git
