@@ -27,6 +27,8 @@ $ExcludeDirNames = @(
     "uploads", ".cursor", ".claude", ".pnpm-store"
 )
 
+$ExcludeFileNames = @("*.db", "*.db-wal", "*.db-shm", "*.db.backup")
+
 function Copy-ProjectTree {
     param([string]$Source, [string]$Dest)
     if (-not (Test-Path $Source)) { return }
@@ -35,7 +37,8 @@ function Copy-ProjectTree {
     $args = @(
         $Source, $Dest,
         "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/nc", "/ns", "/np"
-    ) + ($ExcludeDirNames | ForEach-Object { "/XD"; $_ })
+    ) + ($ExcludeDirNames | ForEach-Object { "/XD"; $_ }) +
+        ($ExcludeFileNames | ForEach-Object { "/XF"; $_ })
     & robocopy @args | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "robocopy 失败: $Source" }
 }
@@ -69,9 +72,16 @@ try {
 
     if ($IncludeDb) {
         $dataSrc = Join-Path $Root "data"
-        if (Test-Path $dataSrc) {
-            New-Item -ItemType Directory -Path (Join-Path $bundle "data") -Force | Out-Null
-            Copy-Item (Join-Path $dataSrc "sailor.db") (Join-Path $bundle "data\sailor.db") -Force -ErrorAction SilentlyContinue
+        $dataDest = Join-Path $bundle "data"
+        New-Item -ItemType Directory -Path $dataDest -Force | Out-Null
+        foreach ($name in @("sailor.db", "sailor.db-wal", "sailor.db-shm")) {
+            $src = Join-Path $dataSrc $name
+            if (Test-Path $src) {
+                Copy-Item $src (Join-Path $dataDest $name) -Force
+            }
+        }
+        if (-not (Test-Path (Join-Path $dataDest "sailor.db"))) {
+            Write-Warning "未找到 data/sailor.db，请先启动过后端或确认数据库路径"
         }
     }
 
